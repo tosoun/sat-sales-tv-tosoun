@@ -2462,7 +2462,10 @@ try:
         gap: 12px;
     }}
 
-    @media (orientation: portrait) {{
+    /* Στο στενό πλάτος του κινητού τα προϊόντα στοιχίζονται κάθετα.
+       Στο πλατύ πλάτος, ακόμη και μέσα στο iframe του Streamlit,
+       διατηρούνται τρεις στήλες. */
+    @media (max-width: 699px) {{
         .columns-container:has(> .product-column:nth-child(3)) {{
             grid-template-columns: minmax(0, 1fr);
             gap: 18px;
@@ -2473,7 +2476,7 @@ try:
         }}
     }}
 
-    @media (orientation: landscape) {{
+    @media (min-width: 700px) {{
         .columns-container:has(> .product-column:nth-child(3)) {{
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }}
