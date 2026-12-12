@@ -2456,10 +2456,27 @@ try:
 
     }}
 
-    /* Όταν υπάρχουν 3 προϊόντα, οι στήλες χωρούν πάντα μαζί. */
+    /* Τρία προϊόντα: κάθετα σε πλήρες πλάτος, οριζόντια σε τρεις στήλες. */
     .columns-container:has(> .product-column:nth-child(3)) {{
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
+    }}
+
+    @media (orientation: portrait) {{
+        .columns-container:has(> .product-column:nth-child(3)) {{
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
+            width: 100%;
+            min-width: 0;
+        }}
+    }}
+
+    @media (orientation: landscape) {{
+        .columns-container:has(> .product-column:nth-child(3)) {{
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }}
     }}
 
     .columns-container:has(> .product-column:nth-child(3)) .poll-item {{
