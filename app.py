@@ -2235,17 +2235,12 @@ try:
     .sales-warning-ticker {{
         width: 100%;
         box-sizing: border-box;
-        padding: 4px 8px;
+        padding: 8px 12px;
         color: #f8e7ad;
-        font-size: 8px;
-        line-height: 1.25;
+        font-size: 12px;
         font-weight: 700;
         text-align: left;
         border-bottom: 1px solid rgba(255,255,255,0.08);
-    }}
-    .sales-warning-ticker-text {{
-        font-size: 8px;
-        line-height: 1.25;
     }}
     .sales-warning-viewport {{ width: 100%; overflow: hidden; }}
     .sales-warning-ticker-text {{ width: max-content; white-space: nowrap; }}
@@ -2457,102 +2452,7 @@ try:
     .product-column {{
 
         width: 100%;
-        min-width: 0;
 
-    }}
-
-    /* Όταν υπάρχουν 3 προϊόντα, οι στήλες χωρούν πάντα μαζί. */
-    .columns-container:has(> .product-column:nth-child(3)) {{
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-    }}
-
-    .columns-container:has(> .product-column:nth-child(3)) .poll-item {{
-        padding: 10px 10px;
-    }}
-
-    .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
-        font-size: 12px;
-        gap: 4px;
-        flex-wrap: wrap;
-    }}
-
-    .columns-container:has(> .product-column:nth-child(3)) .poll-info span:last-child {{
-        min-width: 0;
-    }}
-
-    .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
-        font-size: 15px;
-        letter-spacing: 0.5px;
-        overflow-wrap: anywhere;
-    }}
-
-    @media (orientation: landscape) {{
-        .content-wrapper {{ padding: 14px; }}
-        .columns-container:has(> .product-column:nth-child(3)) {{
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
-            display: block !important;
-            min-width: 0;
-            width: 100%;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-item {{ padding: 8px; }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 12px; }}
-        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 14px; }}
-    }}
-
-    /* Κάθετη οθόνη κινητού: όλα τα προϊόντα το ένα κάτω από το άλλο. */
-    @media (orientation: portrait) and (max-width: 900px) {{
-        .columns-container:has(> .product-column:nth-child(3)) {{
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 14px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
-            display: block !important;
-            min-width: 0;
-            width: 100%;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-item {{
-            padding: 12px 12px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
-            font-size: 15px;
-            gap: 5px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
-            font-size: 18px;
-            letter-spacing: 0.5px;
-        }}
-        .sales-warning-ticker {{
-            font-size: 11px;
-            padding: 5px 7px;
-        }}
-        .sales-warning-ticker-text {{
-            font-size: 11px;
-        }}
-    }}
-
-    /* Οριζόντια οθόνη κινητού: και τα τρία προϊόντα δίπλα δίπλα. */
-    @media (orientation: landscape) and (max-width: 900px) {{
-        .columns-container:has(> .product-column:nth-child(3)) {{
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
-            display: block !important;
-            min-width: 0;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
-            font-size: 13px;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
-            font-size: 15px;
-        }}
     }}
 
 
