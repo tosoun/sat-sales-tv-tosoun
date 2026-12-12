@@ -2489,7 +2489,16 @@ try:
 
     @media (orientation: landscape) {{
         .content-wrapper {{ padding: 14px; }}
-        .columns-container:has(> .product-column:nth-child(3)) {{ gap: 8px; }}
+        .columns-container:has(> .product-column:nth-child(3)) {{
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
+            display: block !important;
+            min-width: 0;
+            width: 100%;
+        }}
         .columns-container:has(> .product-column:nth-child(3)) .poll-item {{ padding: 8px; }}
         .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 12px; }}
         .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 14px; }}
