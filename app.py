@@ -2235,12 +2235,17 @@ try:
     .sales-warning-ticker {{
         width: 100%;
         box-sizing: border-box;
-        padding: 8px 12px;
+        padding: 4px 8px;
         color: #f8e7ad;
-        font-size: 12px;
+        font-size: 8px;
+        line-height: 1.25;
         font-weight: 700;
         text-align: left;
         border-bottom: 1px solid rgba(255,255,255,0.08);
+    }}
+    .sales-warning-ticker-text {{
+        font-size: 8px;
+        line-height: 1.25;
     }}
     .sales-warning-viewport {{ width: 100%; overflow: hidden; }}
     .sales-warning-ticker-text {{ width: max-content; white-space: nowrap; }}
@@ -2488,6 +2493,27 @@ try:
         .columns-container:has(> .product-column:nth-child(3)) .poll-item {{ padding: 8px; }}
         .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 11px; }}
         .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 13px; }}
+    }}
+
+    /* Σε κάθετη οθόνη κινητού προβάλλεται ένα προϊόν.
+       Σε οριζόντια οθόνη παραμένουν ορατά και τα τρία. */
+    @media (orientation: portrait) and (max-width: 900px) {{
+        .columns-container:has(> .product-column:nth-child(3)) {{
+            display: block;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column:nth-child(n+2) {{
+            display: none !important;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column:first-child {{
+            width: 100%;
+        }}
+        .sales-warning-ticker {{
+            font-size: 7px;
+            padding: 3px 6px;
+        }}
+        .sales-warning-ticker-text {{
+            font-size: 7px;
+        }}
     }}
 
 
