@@ -2452,7 +2452,42 @@ try:
     .product-column {{
 
         width: 100%;
+        min-width: 0;
 
+    }}
+
+    /* Όταν υπάρχουν 3 προϊόντα, οι στήλες χωρούν πάντα μαζί. */
+    .columns-container:has(> .product-column:nth-child(3)) {{
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }}
+
+    .columns-container:has(> .product-column:nth-child(3)) .poll-item {{
+        padding: 10px 10px;
+    }}
+
+    .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
+        font-size: 12px;
+        gap: 4px;
+        flex-wrap: wrap;
+    }}
+
+    .columns-container:has(> .product-column:nth-child(3)) .poll-info span:last-child {{
+        min-width: 0;
+    }}
+
+    .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
+        font-size: 15px;
+        letter-spacing: 0.5px;
+        overflow-wrap: anywhere;
+    }}
+
+    @media (orientation: landscape) {{
+        .content-wrapper {{ padding: 14px; }}
+        .columns-container:has(> .product-column:nth-child(3)) {{ gap: 8px; }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-item {{ padding: 8px; }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 11px; }}
+        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 13px; }}
     }}
 
 
