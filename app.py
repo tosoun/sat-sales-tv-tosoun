@@ -2491,28 +2491,58 @@ try:
         .content-wrapper {{ padding: 14px; }}
         .columns-container:has(> .product-column:nth-child(3)) {{ gap: 8px; }}
         .columns-container:has(> .product-column:nth-child(3)) .poll-item {{ padding: 8px; }}
-        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 11px; }}
-        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 13px; }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{ font-size: 12px; }}
+        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{ font-size: 14px; }}
     }}
 
-    /* Σε κάθετη οθόνη κινητού προβάλλεται ένα προϊόν.
-       Σε οριζόντια οθόνη παραμένουν ορατά και τα τρία. */
+    /* Κάθετη οθόνη κινητού: όλα τα προϊόντα το ένα κάτω από το άλλο. */
     @media (orientation: portrait) and (max-width: 900px) {{
         .columns-container:has(> .product-column:nth-child(3)) {{
-            display: block;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
         }}
-        .columns-container:has(> .product-column:nth-child(3)) > .product-column:nth-child(n+2) {{
-            display: none !important;
-        }}
-        .columns-container:has(> .product-column:nth-child(3)) > .product-column:first-child {{
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
+            display: block !important;
+            min-width: 0;
             width: 100%;
         }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-item {{
+            padding: 12px 12px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
+            font-size: 15px;
+            gap: 5px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }}
         .sales-warning-ticker {{
-            font-size: 7px;
-            padding: 3px 6px;
+            font-size: 11px;
+            padding: 5px 7px;
         }}
         .sales-warning-ticker-text {{
-            font-size: 7px;
+            font-size: 11px;
+        }}
+    }}
+
+    /* Οριζόντια οθόνη κινητού: και τα τρία προϊόντα δίπλα δίπλα. */
+    @media (orientation: landscape) and (max-width: 900px) {{
+        .columns-container:has(> .product-column:nth-child(3)) {{
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) > .product-column {{
+            display: block !important;
+            min-width: 0;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) .poll-info {{
+            font-size: 13px;
+        }}
+        .columns-container:has(> .product-column:nth-child(3)) .sub-title {{
+            font-size: 15px;
         }}
     }}
 
