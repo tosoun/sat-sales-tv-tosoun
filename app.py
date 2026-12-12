@@ -73,6 +73,7 @@ st.markdown(
 
 excel_path_1 = "Πωλήσεις Ειδών Προσφορών από 29082026 - 29082026.xlsx"
 excel_path_2 = "S3 - Πωλήσεις Ειδών-6.xlsx"
+excel_path_3 = "Πωλήσεις Ειδών 3.xlsx"
 
 time_path = "upload_time.txt"
 date_path = "upload_date.txt"
@@ -81,12 +82,12 @@ confetti_path = "confetti_status.txt"
 cheer_path = "cheer_status.txt"
 product_count_path = "product_count.txt"
 
-# Η τελευταία επιλογή (1 ή 2 προϊόντα) διατηρείται για όλους τους επισκέπτες.
+# Η τελευταία επιλογή (1, 2 ή 3 προϊόντα) διατηρείται για όλους τους επισκέπτες.
 def load_product_count():
     try:
         with open(product_count_path, "r", encoding="utf-8") as f:
             saved_count = int(f.read().strip())
-        if saved_count in (1, 2):
+        if saved_count in (1, 2, 3):
             return saved_count
     except (OSError, ValueError):
         pass
@@ -330,13 +331,13 @@ with col_admin:
 
             selected_product_count = st.radio(
                 "Πόσα προϊόντα θα καταχωρήσετε;",
-                options=[1, 2],
-                index=0 if active_product_count == 1 else 1,
+                options=[1, 2, 3],
+                index=max(0, min(2, active_product_count - 1)),
                 horizontal=True,
                 key="upload_product_count",
             )
 
-            col_up1, col_up2 = st.columns(2)
+            col_up1, col_up2, col_up3 = st.columns(3)
 
             with col_up1:
 
@@ -347,12 +348,21 @@ with col_admin:
                 )
 
             uploaded_file_2 = None
-            if selected_product_count == 2:
+            if selected_product_count >= 2:
                 with col_up2:
                     uploaded_file_2 = st.file_uploader(
                         "Αρχείο 2 (S3 - Πωλήσεις Ειδών-6):",
                         type=["xlsx"],
                         key="up2",
+                    )
+
+            uploaded_file_3 = None
+            if selected_product_count == 3:
+                with col_up3:
+                    uploaded_file_3 = st.file_uploader(
+                        "Αρχείο 3 (Τρίτο προϊόν):",
+                        type=["xlsx"],
+                        key="up3",
                     )
 
             st.markdown("---")
@@ -490,16 +500,23 @@ with col_admin:
             # Δεν γράφουμε Excel αν λείπουν οι αναγκαίες στήλες.
             upload_sales_checks = None
             if (uploaded_file_1 is not None and
-                    (selected_product_count == 1 or uploaded_file_2 is not None)):
+                    (selected_product_count == 1 or uploaded_file_2 is not None) and
+                    (selected_product_count < 3 or uploaded_file_3 is not None)):
                 try:
                     bytes_1 = uploaded_file_1.getvalue()
+                    bytes_3 = None
                     check_1 = validate_uploaded_sales_file(bytes_1, uploaded_file_1.name)
                     bytes_2 = None
+                    bytes_3 = None
                     check_2 = None
-                    if selected_product_count == 2:
+                    check_3 = None
+                    if selected_product_count >= 2:
                         bytes_2 = uploaded_file_2.getvalue()
                         check_2 = validate_uploaded_sales_file(bytes_2, uploaded_file_2.name)
-                    upload_sales_checks = (check_1, check_2)
+                    if selected_product_count == 3:
+                        bytes_3 = uploaded_file_3.getvalue()
+                        check_3 = validate_uploaded_sales_file(bytes_3, uploaded_file_3.name)
+                    upload_sales_checks = (check_1, check_2, check_3)
                 except ValueError as error:
                     st.error(f"Δεν ενημερώθηκαν οι πωλήσεις: {error}")
                     uploaded_file_1 = None
@@ -510,6 +527,7 @@ with col_admin:
                     selected_product_count == 1
                     or uploaded_file_2 is not None
                 )
+                and (selected_product_count < 3 or uploaded_file_3 is not None)
             ):
 
                 upload_signature = (
@@ -517,7 +535,9 @@ with col_admin:
                     f"{uploaded_file_1.name}_"
                     f"{uploaded_file_2.name if uploaded_file_2 is not None else ''}_"
                     f"{uploaded_file_1.size}_"
-                    f"{uploaded_file_2.size if uploaded_file_2 is not None else 0}"
+                    f"{uploaded_file_2.size if uploaded_file_2 is not None else 0}_"
+                    f"{uploaded_file_3.name if uploaded_file_3 is not None else ''}_"
+                    f"{uploaded_file_3.size if uploaded_file_3 is not None else 0}"
                 )
 
                 gh_token = None
@@ -632,7 +652,7 @@ with col_admin:
                         "Auto-update sales file 1",
                     )
 
-                if selected_product_count == 2:
+                if selected_product_count >= 2:
                     with open(
                         excel_path_2,
                         "wb"
@@ -649,6 +669,16 @@ with col_admin:
                             repo_name,
                             gh_token,
                             "Auto-update sales file 2",
+                        )
+
+                if selected_product_count == 3:
+                    with open(excel_path_3, "wb") as f:
+                        f.write(bytes_3)
+                    st.session_state["sales_data_excel_3"] = bytes_3
+                    if gh_token and repo_name:
+                        upload_to_github(
+                            excel_path_3, repo_name, gh_token,
+                            "Auto-update sales file 3",
                         )
 
                 with open(product_count_path, "w", encoding="utf-8") as count_file:
@@ -689,10 +719,15 @@ with col_admin:
                         f"Το Excel διαβάστηκε: {upload_sales_checks[0][0]} γραμμές καταστημάτων, "
                         f"ποσότητα {upload_sales_checks[0][1]:,.2f}. Οι πωλήσεις ανανεώθηκαν στην παρούσα συνεδρία."
                     )
-                else:
+                elif selected_product_count == 2:
                     st.success(
                         f"Τα δύο Excel διαβάστηκαν: {upload_sales_checks[0][0]} και "
                         f"{upload_sales_checks[1][0]} γραμμές καταστημάτων. "
+                        "Οι πωλήσεις ανανεώθηκαν στην παρούσα συνεδρία."
+                    )
+                else:
+                    st.success(
+                        "Και τα τρία Excel διαβάστηκαν επιτυχώς. "
                         "Οι πωλήσεις ανανεώθηκαν στην παρούσα συνεδρία."
                     )
 
@@ -700,7 +735,7 @@ with col_admin:
                 # upload νέου περιεχομένου (όχι σε κάθε Streamlit rerun).
                 import hashlib
                 upload_content_id = hashlib.sha256(
-                    bytes_1 + b"\x00" + (bytes_2 or b"") +
+                    bytes_1 + b"\x00" + (bytes_2 or b"") + b"\x00" + (bytes_3 or b"") +
                     str(selected_product_count).encode("ascii")
                 ).hexdigest()
                 if st.session_state.get("_last_dashboard_upload") != upload_content_id:
@@ -1619,6 +1654,14 @@ title_2, df_stores_2, _, max_sales_2 = (
 )
 
 
+title_3, df_stores_3, _, max_sales_3 = (
+    process_sales_df(
+        load_data(excel_path_3, "sales_data_excel_3"),
+        file_name=excel_path_3
+    )
+)
+
+
 def _build_store_code_owners():
     """Χαρτογραφεί κάθε κωδικό καταστήματος σε μία και μόνο ομάδα."""
     owners = {}
@@ -1730,6 +1773,13 @@ df_stores_2, total_sum_2 = (
     )
 )
 
+
+df_stores_3, total_sum_3 = (
+    filter_dataframe(
+        df_stores_3
+    )
+)
+
 # Υπολογισμός της συνολικής αξίας στα ήδη φιλτραρισμένα καταστήματα.
 total_value_1 = (
     df_stores_1["Num_Value"].sum(min_count=1)
@@ -1738,6 +1788,10 @@ total_value_1 = (
 total_value_2 = (
     df_stores_2["Num_Value"].sum(min_count=1)
     if "Num_Value" in df_stores_2.columns else float("nan")
+)
+total_value_3 = (
+    df_stores_3["Num_Value"].sum(min_count=1)
+    if "Num_Value" in df_stores_3.columns else float("nan")
 )
 
 
@@ -1787,8 +1841,10 @@ def build_product_ticker(df_stores, product_title):
 
 
 ticker_html = build_product_ticker(df_stores_1, title_1)
-if active_product_count == 2:
+if active_product_count >= 2:
     ticker_html += build_product_ticker(df_stores_2, title_2)
+if active_product_count == 3:
+    ticker_html += build_product_ticker(df_stores_3, title_3)
 
 
 # ==================================================
@@ -1860,7 +1916,8 @@ def build_excel_file():
         return name
 
     sheet_1 = product_sheet_name(title_1)
-    sheet_2 = product_sheet_name(title_2) if active_product_count == 2 else None
+    sheet_2 = product_sheet_name(title_2) if active_product_count >= 2 else None
+    sheet_3 = product_sheet_name(title_3) if active_product_count == 3 else None
 
     export_1 = prepare_export_df(
         df_stores_1,
@@ -1872,14 +1929,21 @@ def build_excel_file():
         total_sum_2
     )
 
+    export_3 = prepare_export_df(
+        df_stores_3,
+        total_sum_3
+    )
+
     summary_rows = [
         ["Περιφέρεια", selected_region.upper()],
         ["Ημερομηνία", file_date_str],
         ["Ώρα", file_time_str],
         ["Είδος", title_1],
     ]
-    if active_product_count == 2:
+    if active_product_count >= 2:
         summary_rows.append(["Είδος", title_2])
+    if active_product_count == 3:
+        summary_rows.append(["Είδος", title_3])
 
     summary_df = pd.DataFrame(
         summary_rows,
@@ -1906,15 +1970,19 @@ def build_excel_file():
             index=False
         )
 
-        if active_product_count == 2:
+        if active_product_count >= 2:
             export_2.to_excel(
                 writer,
                 sheet_name=sheet_2,
                 index=False
             )
 
+        if active_product_count == 3:
+            export_3.to_excel(writer, sheet_name=sheet_3, index=False)
+
         for sheet_name in (["Σύνοψη", sheet_1] +
-                           ([sheet_2] if active_product_count == 2 else [])):
+                           ([sheet_2] if active_product_count >= 2 else []) +
+                           ([sheet_3] if active_product_count == 3 else [])):
 
             ws = writer.book[sheet_name]
 
@@ -2903,7 +2971,7 @@ try:
     html_content += "</div>"
 
 
-    if active_product_count == 2:
+    if active_product_count >= 2:
         # ==================================================
         # ΣΤΗΛΗ 2
         # ==================================================
@@ -3088,6 +3156,228 @@ try:
                         </b>
                         <small style="display:block; color:#ffd166; font-size:12px; font-weight:700;">
                             Αξία: {formatted_value_2}
+                        </small>
+                    </span>
+
+                </div>
+
+
+                <div
+                    class="progress-bar-bg"
+                >
+
+                    <div
+                        class="progress-fill"
+                        style="width: 100%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+            """
+
+
+        else:
+
+
+            html_content += (
+                '<div '
+                'style="color: white; padding: 20px;">'
+                'Δεν βρέθηκαν δεδομένα.'
+                '</div>'
+            )
+
+
+        html_content += "</div>"
+
+
+    if active_product_count == 3:
+        # ==================================================
+        # ΣΤΗΛΗ 3
+        # ==================================================
+
+        html_content += (
+            '<div class="product-column">'
+        )
+
+
+        html_content += (
+            f'<div class="sub-title">'
+            f'{title_3}'
+            f'</div>'
+        )
+
+
+        if not df_stores_3.empty:
+
+
+            for index, row in (
+                df_stores_3.iterrows()
+            ):
+
+
+                katastima = str(
+                    row["Κατάστημα"]
+                )
+
+
+                if (
+                    katastima.lower() == "nan"
+                    or
+                    not katastima.strip()
+                ):
+
+                    continue
+
+
+                num = row["Num_Sales"]
+
+
+                formatted_num = (
+                    format_smart_num(num)
+                )
+
+
+                bar_width = (
+
+                    round(
+                        (
+                            num
+                            /
+                            max_sales_3
+                        )
+                        *
+                        100
+                    )
+
+                    if max_sales_3 > 0
+
+                    else 0
+
+                )
+
+
+                if bar_width > 100:
+                    bar_width = 100
+
+
+                if index == 0:
+
+
+                    html_content += f"""
+
+                    <div class="poll-item">
+
+                        <div class="poll-info">
+
+                            <span>
+                                <b>
+                                    {katastima}
+                                </b>
+                            </span>
+
+                            <span
+                                class="win-number-first"
+                            >
+                                {formatted_num} τμχ/κιλ
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            class="progress-bar-bg"
+                        >
+
+                            <div
+                                class="progress-fill"
+                                style="width: {bar_width}%;"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    """
+
+
+                else:
+
+
+                    html_content += f"""
+
+                    <div class="poll-item">
+
+                        <div class="poll-info">
+
+                            <span>
+                                <b>
+                                    {katastima}
+                                </b>
+                            </span>
+
+                            <span>
+                                <b>
+                                    {formatted_num} τμχ/κιλ
+                                </b>
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            class="progress-bar-bg"
+                        >
+
+                            <div
+                                class="progress-fill"
+                                style="width: {bar_width}%;"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    """
+
+
+            formatted_total_3 = (
+                format_smart_num(
+                    total_sum_3
+                )
+            )
+            formatted_value_3 = (
+                format_sales_euros(total_value_3)
+                if pd.notna(total_value_3) else "Μη διαθέσιμη"
+            )
+
+
+            html_content += f"""
+
+            <div
+                class="poll-item total-item"
+            >
+
+                <div
+                    class="poll-info"
+                >
+
+                    <span>
+                        <b>
+                            TOTAL
+                        </b>
+                    </span>
+
+                    <span>
+                        <b>
+                            {formatted_total_3} τμχ/κιλ
+                        </b>
+                        <small style="display:block; color:#ffd166; font-size:12px; font-weight:700;">
+                            Αξία: {formatted_value_3}
                         </small>
                     </span>
 
